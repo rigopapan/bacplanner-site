@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Réviser le bac de maths et de physique-chimie · Bac Planner</title><meta name="description" content="Bac Planner : l&#x27;app pour réviser le bac de maths et de physique-chimie.">
+<link rel="stylesheet" href="/style.css"></head>
+<body><header><div class="bar"><a href="/"><svg class="logo" width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#2E4739"/><text x="27" y="80" font-family="Georgia,serif" font-style="italic" font-size="86" fill="#F2EFE4">&#8747;</text><circle cx="70" cy="70" r="4" fill="#F6D365"/><path d="M7 24Q11 12 15 24T23 24T31 24" stroke="#8EC9F2" stroke-width="3" fill="none" stroke-linecap="round"/></svg>Bac Planner</a></div></header>
+<main>
+<div id="home">
+<h1>Révise ton bac de maths et de physique-chimie, sans stress.</h1>
+<p class="muted" style="font-size:17px">Un planning qui s'adapte à toi, tout le programme chapitre par chapitre, et les exercices des sujets officiels avec leurs corrigés.</p>
+<div class="card"><p><b>📱 Bientôt sur l'App Store et Google Play.</b></p><p class="muted">Une question ? Écris-nous à <a href="mailto:eitanlahmi@gmail.com">eitanlahmi@gmail.com</a>.</p></div>
+</div>
+<div id="confirmed" class="hidden card"><h1 class="ok">Email confirmé ✅</h1><p>Ton compte Bac Planner est activé. Retourne dans l'application et connecte-toi avec ton email et ton mot de passe.</p></div>
+<div id="changed" class="hidden card"><h1 class="ok">Adresse modifiée ✅</h1><p>Ta nouvelle adresse email est enregistrée. Tu peux retourner dans l'application.</p></div>
+<div id="reset" class="hidden card"><h1>Nouveau mot de passe</h1><p class="muted">Choisis un nouveau mot de passe (6 caractères minimum).</p>
+<form id="f"><input id="p1" type="password" autocomplete="new-password" placeholder="Nouveau mot de passe" minlength="6" required>
+<input id="p2" type="password" autocomplete="new-password" placeholder="Confirme le mot de passe" minlength="6" required>
+<button class="btn" id="go">Enregistrer</button></form><p id="msg"></p></div>
+<div id="error" class="hidden card"><h1 class="err">Lien expiré ou déjà utilisé</h1><p>Ce lien ne marche plus. Retourne dans l'application et redemande un email (par exemple avec « Mot de passe oublié ? »).</p><p class="muted" id="errd"></p></div>
+<script>
+(function(){
+var SUPA="https://ucppgsnscqvvflaajkrv.supabase.co",KEY="sb_publishable_AHX6rT2dl8SomNKHXKq7fQ_c8eV0NKc";
+var h=new URLSearchParams(location.hash.slice(1)), q=new URLSearchParams(location.search);
+function show(id){document.getElementById('home').classList.add('hidden');document.getElementById(id).classList.remove('hidden');}
+if(h.get('error')||q.get('error')){show('error');document.getElementById('errd').textContent=h.get('error_description')||q.get('error_description')||'';return;}
+var type=h.get('type'), token=h.get('access_token');
+if(type==='recovery'&&token){
+  history.replaceState(null,'',location.pathname);
+  show('reset');
+  document.getElementById('f').addEventListener('submit',function(e){
+    e.preventDefault();var a=document.getElementById('p1').value,b=document.getElementById('p2').value,m=document.getElementById('msg');
+    if(a!==b){m.className='err';m.textContent='Les deux mots de passe ne sont pas identiques.';return;}
+    var btn=document.getElementById('go');btn.disabled=true;m.textContent='';
+    fetch(SUPA+'/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+token},body:JSON.stringify({password:a})})
+    .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+    .then(function(x){if(x.ok){document.getElementById('f').classList.add('hidden');m.className='ok';m.textContent='C\'est fait ✅ Retourne dans l\'application et connecte-toi avec ton nouveau mot de passe.';}
+      else{btn.disabled=false;m.className='err';var d=(x.j&&(x.j.msg||x.j.error_description||x.j.message))||'';m.textContent=/should be different/i.test(d)?'Choisis un mot de passe différent de l\'ancien.':(/at least|6/i.test(d)?'Le mot de passe doit faire au moins 6 caractères.':'Impossible d\'enregistrer. Redemande un email depuis l\'application.');}})
+    .catch(function(){btn.disabled=false;m.className='err';m.textContent='Pas de connexion internet. Réessaie.';});
+  });
+  return;
+}
+if(type==='signup'||type==='invite'||type==='magiclink'){show('confirmed');history.replaceState(null,'',location.pathname);return;}
+if(type==='email_change'){show('changed');history.replaceState(null,'',location.pathname);return;}
+})();
+</script>
+</main>
+<footer><a href="/conditions.html">Conditions d'utilisation</a> · <a href="/confidentialite.html">Confidentialité</a> · <a href="/supprimer-mon-compte.html">Supprimer mon compte</a> · <a href="mailto:eitanlahmi@gmail.com">Contact</a></footer>
+</body></html>
